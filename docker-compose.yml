@@ -1,0 +1,37 @@
+# 02_student_task — self-contained Docker setup.
+# Builds from THIS folder's Dockerfile, so students can run it independently
+# of the rest of the repo.
+#
+# Usage:
+#   docker compose up --build        # API :8000  +  UI :8501
+#   docker compose down              # stop
+#
+# LLM: set ALEMPLUS_API_KEY + LLM_ENABLED=true in your .env, or export them
+# as environment variables before `docker compose up`.
+
+services:
+  redis:
+    image: redis:7
+    ports:
+      - "6379:6379"
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: student_task_app
+    env_file:
+      - .env
+    environment:
+      # Override runtime ports if you like; defaults are 8000 / 8501.
+      PORT_API: "8000"
+      PORT_UI: "8501"
+    ports:
+      - "8000:8000"
+      - "8501:8501"
+    volumes:
+      # Persist the SQLite DB between restarts.
+      - app_data:/app
+    restart: unless-stopped
+
+volumes:
+  app_data:
